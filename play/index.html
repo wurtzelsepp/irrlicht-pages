@@ -44,7 +44,7 @@ footer{margin-top:48px;color:var(--muted);font-size:14px}
 </main>
 <script>
 (function () {
-  var texts = {"de": {"title": "Ein Labyrinth für dich", "intro": "Jemand hat dir ein Irrlicht-Labyrinth geschickt. Merk dir den Weg – dann finde ihn im Dunkeln.", "duel": "Mit dabei: der Geist des geteilten Laufs. Schlag ihn!", "open": "Im Spiel öffnen", "store": "Bei Google Play laden", "manual": "Oder im Spiel unter „Code eingeben“ eintippen:", "missing": "Dieser Link enthält keinen gültigen Code.", "legal": "Datenschutz"}, "en": {"title": "A maze for you", "intro": "Someone sent you a Wisp maze. Remember the path – then find it in the dark.", "duel": "It comes with the ghost of their run. Beat it!", "open": "Open in the game", "store": "Get it on Google Play", "manual": "Or type it in the game under “Enter code”:", "missing": "This link has no valid code.", "legal": "Privacy"}};
+  var texts = {"de": {"title": "Ein Labyrinth für dich", "intro": "Jemand hat dir ein Irrlicht-Labyrinth geschickt. Merk dir den Weg – dann finde ihn im Dunkeln.", "duel": "Mit dabei: der Geist des geteilten Laufs. Schlag ihn!", "open": "Im Spiel öffnen", "store": "Bei Google Play laden", "manual": "Oder im Spiel unter „Code eingeben“ eintippen:", "missing": "Dieser Link enthält keinen gültigen Code.", "old": "Dieser Link stammt aus einer älteren Version des Spiels und gilt nicht mehr. Bitte um einen neuen Link.", "legal": "Datenschutz"}, "en": {"title": "A maze for you", "intro": "Someone sent you a Wisp maze. Remember the path – then find it in the dark.", "duel": "It comes with the ghost of their run. Beat it!", "open": "Open in the game", "store": "Get it on Google Play", "manual": "Or type it in the game under “Enter code”:", "missing": "This link has no valid code.", "old": "This link comes from an older version of the game and no longer works. Ask for a new link.", "legal": "Privacy"}};
   var lang = (navigator.language || "en").toLowerCase().indexOf("de") === 0 ? "de" : "en";
   var t = texts[lang];
   document.documentElement.lang = lang;
@@ -52,7 +52,9 @@ footer{margin-top:48px;color:var(--muted);font-size:14px}
   var params = new URLSearchParams(location.search);
   var code = (params.get("c") || "").toUpperCase();
   var ghost = params.get("g") || "";
-  if (!/^(A-?)?[0-9A-Z]{4}-?[0-9A-Z]{4}$/.test(code)) { code = ""; }
+  // Codes before v2 (8 characters, or "A-" plus 8) get their own message instead of "no valid code".
+  var old = /^(A-?)?[0-9A-Z]{4}-?[0-9A-Z]{4}$/.test(code);
+  if (!/^2-?[0-9A-Z]{4}-?[0-9A-Z]{4}-?[0-9A-Z]{4}$/.test(code)) { code = ""; }
   if (!/^[A-Za-z0-9_-]{1,1500}$/.test(ghost)) { ghost = ""; }
   function set(id, text) { document.getElementById(id).textContent = text; }
   set("title", t.title);
@@ -61,7 +63,7 @@ footer{margin-top:48px;color:var(--muted);font-size:14px}
   set("open", t.open);
   set("store", t.store);
   set("manual", t.manual);
-  set("missing", t.missing);
+  set("missing", old ? t.old : t.missing);
   set("legal", t.legal);
   document.getElementById("legal").href = lang === "de" ? "../datenschutz.html" : "../privacy.html";
   if (!code) {
